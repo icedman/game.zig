@@ -24,6 +24,7 @@ pub const Engine = struct {
 
     allocator: Allocator,
     entities: ArrayList(*BaseEntity),
+    entities_query: ArrayList(*BaseEntity),
     scene: ?*Scene = null,
     next_scene: ?*Scene = null,
     context: Context = undefined,
@@ -36,6 +37,7 @@ pub const Engine = struct {
         e.* = Self{
             .allocator = allocator,
             .entities = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
+            .entities_query = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
             .context = try Context.init(allocator),
             .renderer = try Renderer.init(allocator),
             .input_state = try input.InputState.init(allocator),
@@ -48,6 +50,7 @@ pub const Engine = struct {
             en.deinit();
         }
         self.entities.deinit(self.allocator);
+        self.entities_query.deinit(self.allocator);
         self.context.deinit();
         self.renderer.deinit();
         self.input_state.deinit();
@@ -84,6 +87,22 @@ pub const Engine = struct {
             f(en);
         }
         en.is_unused = true;
+    }
+    
+    pub fn queryEntity(self: *Self, group: u32) !*ArrayList(*BaseEntity) {
+        self.entities_query.clearRetainingCapacity();
+        for (self.entities.items) |en| {
+            if (en.is_unused) {
+                continue;
+            }
+            if (group > 0) {
+                if (en.group & group == 0) {
+                    continue;
+                }
+            }
+            try self.entities_query.append(self.allocator, en);
+        }
+        return &self.entities_query;
     }
 
     pub fn addEntity(self: *Self, en: *BaseEntity) !*BaseEntity {

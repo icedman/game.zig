@@ -12,7 +12,7 @@ pub const EntityError = error{
     OutOfMemory,
 };
 
-pub const EntityGroups = enum(u16) {
+pub const EntityGroup = enum(u32) {
     none = 0,
     player = (1 << 0),
     npc = (1 << 1),
@@ -32,15 +32,19 @@ pub fn Entity(comptime T: type) type {
         data: ?*T = null,
         vtable: *const EntityVTable = undefined,
 
-        group: u8 = 0,
+        group: u32 = 0,
         check_against: u32 = 0,
 
+        radius: f32 = 5,
         pos: Vec3 = Vec3.zero(),
         dir: Vec3 = Vec3.zero(),
         vel: Vec3 = Vec3.zero(),
         accel: Vec3 = Vec3.zero(),
         friction: Vec3 = Vec3.zero(),
         gravity: Vec3 = Vec3.zero(),
+
+        life: f32 = 0,
+        did_collide: bool = false,
 
         is_unused: bool = false,
 
@@ -96,6 +100,7 @@ pub const BaseEntity = Entity(BaseEntityData);
 fn init(self: *BaseEntity) !void {
     _ = self;
 }
+
 fn update(self: *BaseEntity, delta: f32) !void {
     const tick = delta;
     const g = self.gravity;
@@ -116,6 +121,27 @@ fn update(self: *BaseEntity, delta: f32) !void {
     const vstep = v.add(self.vel).scale(tick * 0.5);
 
     self.pos = self.pos.add(vstep);
+
+    const engine = game.engine.instance();
+
+    // collision
+    self.did_collide = false;
+    if (self.check_against != 0) {
+        for(engine.entities.items) |en| {
+            if (self.check_against & en.group == 0) continue;
+            if (self == en) continue;
+            if (en.is_unused) continue;
+            const col_dst = self.radius + en.radius;
+            const dst = self.pos.distance(en.pos);
+            if (dst < col_dst) {
+                self.did_collide = true;
+                const res = self.pos.sub(en.pos).norm().scale(col_dst);
+                self.pos = en.pos.add(res.scale(0.95));
+                en.pos = en.pos.add(res.scale(-0.1));
+                
+            }
+        }
+    }
 }
 fn draw(self: *BaseEntity, ctx: *Context) !void {
     _ = self;
