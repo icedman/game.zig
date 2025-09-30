@@ -136,8 +136,8 @@ fn update(self: *BaseEntity, delta: f32) !void {
             if (dst < col_dst) {
                 self.did_collide = true;
                 const res = self.pos.sub(en.pos).norm().scale(col_dst);
-                self.pos = en.pos.add(res.scale(0.95));
-                en.pos = en.pos.add(res.scale(-0.1));
+                self.pos = en.pos.add(res.scale(0.9));
+                en.pos = en.pos.add(res.scale(-0.2));
                 
             }
         }
