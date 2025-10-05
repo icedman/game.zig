@@ -27,6 +27,7 @@ fn update(self: *CameraEntity, delta: f32) game.entity.EntityError!void {
     if (self.data) |data| {
         if (data.follow_entity) |en| {
             self.pos = en.pos;
+            self.dir = en.vel.norm();
         }
     }
     try BaseEntityVTable.update.?(@ptrCast(self), delta);

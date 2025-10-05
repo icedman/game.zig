@@ -88,7 +88,7 @@ pub const Engine = struct {
         }
         en.is_unused = true;
     }
-    
+
     pub fn queryEntities(self: *Self, group: u32) !*ArrayList(*BaseEntity) {
         self.entities_query.clearRetainingCapacity();
         for (self.entities.items) |en| {

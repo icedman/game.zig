@@ -55,6 +55,16 @@ pub const ContextStack = struct {
         self.current_context.matrix = self.current_context.matrix.mul(mat);
     }
 
+    pub fn perspective(self: *ContextStack, fovy_in_degrees: f32, aspect_ratio: f32, z_near: f32, z_far: f32) void {
+        const mat = Mat4.perspective(fovy_in_degrees, aspect_ratio, z_near, z_far);
+        self.current_context.matrix = self.current_context.matrix.mul(mat);
+    }
+
+    pub fn lookAt(self: *ContextStack, eye: za.Vec3, target: za.Vec3, up: za.Vec3) void {
+        const mat = Mat4.lookAt(eye, target, up);
+        self.current_context.matrix = self.current_context.matrix.mul(mat);
+    }
+
     pub fn setColor(self: *ContextStack, color: Rgb) void {
         self.current_context.color = color;
     }

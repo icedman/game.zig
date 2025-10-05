@@ -127,7 +127,7 @@ fn update(self: *BaseEntity, delta: f32) !void {
     // collision
     self.did_collide = false;
     if (self.check_against != 0) {
-        for(engine.entities.items) |en| {
+        for (engine.entities.items) |en| {
             if (self.check_against & en.group == 0) continue;
             if (self == en) continue;
             if (en.is_unused) continue;
@@ -138,7 +138,6 @@ fn update(self: *BaseEntity, delta: f32) !void {
                 const res = self.pos.sub(en.pos).norm().scale(col_dst);
                 self.pos = en.pos.add(res.scale(0.9));
                 en.pos = en.pos.add(res.scale(-0.2));
-                
             }
         }
     }
