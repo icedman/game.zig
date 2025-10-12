@@ -111,6 +111,23 @@ pub const Renderer = struct {
         )) catch {};
     }
 
+    pub fn drawRectangle(self: *Renderer, ctx: *Context, p1: Vec3, p2: Vec3) void {
+        var points: [4]Vec3 = undefined;
+        points[0] = transformVec3(ctx.current_context.matrix, p1);
+        points[1] = transformVec3(ctx.current_context.matrix, Vec3.new(p2.x(), p1.y(), 0));
+        points[2] = transformVec3(ctx.current_context.matrix, p2);
+        points[3] = transformVec3(ctx.current_context.matrix, Vec3.new(p1.x(), p2.y(), 0));
+
+        for(0..4) |idx| {
+            const r1 = points[idx];
+            const r2 = points[(idx+1)%4];
+        self.render_list.command((DrawCommand{
+                .color = ctx.current_context.color,
+            }).line(r1, r2,
+        )) catch {};
+        }
+    }
+
     pub fn drawTriangle(self: *Renderer, ctx: *Context, p1: Vec3, p2: Vec3, p3: Vec3) void {
         const t1 = transformVec3(ctx.current_context.matrix, p1);
         const t2 = transformVec3(ctx.current_context.matrix, p2);

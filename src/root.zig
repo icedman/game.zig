@@ -23,6 +23,7 @@ test "basic add functionality" {
 }
 
 pub const game = @import("game.zig");
+pub const za = @import("za");
 pub const scene = game.scene;
 pub const entity = game.entity;
 pub const context = game.context;
@@ -33,3 +34,7 @@ pub const svg = game.svg;
 pub const font = game.font;
 pub const input = game.input;
 pub const platform = game.platform;
+pub const Vec2 = za.Vec2;
+pub const Vec3 = za.Vec3;
+pub const Mat3 = za.Mat3;
+pub const Mat4 = za.Mat4;
