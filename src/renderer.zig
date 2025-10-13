@@ -79,7 +79,7 @@ pub const RenderList = struct {
     }
 };
 
-inline fn transformVec3(mat: za.Mat4, vec: Vec3) Vec3 {
+pub inline fn transformVec3(mat: za.Mat4, vec: Vec3) Vec3 {
     const v = za.Vec4.new(vec.x(), vec.y(), vec.z(), 1);
     const t = mat.mulByVec4(v);
     return Vec3.new(t.x(), t.y(), t.z());

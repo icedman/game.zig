@@ -70,7 +70,7 @@ pub const ContextStack = struct {
     }
 };
 
-fn rotationMatrix(ax: f32, ay: f32, az: f32) za.Mat4 {
+pub fn rotationMatrix(ax: f32, ay: f32, az: f32) za.Mat4 {
     // build rotation matrices
     const hasX = ax != 0.0;
     const hasY = ay != 0.0;
