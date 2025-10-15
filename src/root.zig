@@ -34,6 +34,7 @@ pub const svg = game.svg;
 pub const font = game.font;
 pub const input = game.input;
 pub const platform = game.platform;
+pub const Rgb = renderer.Rgb;
 pub const Vec2 = za.Vec2;
 pub const Vec3 = za.Vec3;
 pub const Mat3 = za.Mat3;

@@ -53,6 +53,16 @@ pub const DrawCommand = struct {
         d.type = .line;
         return d;
     }
+    
+    pub fn triangle(self: *const DrawCommand, p1: Vec3, p2: Vec3, p3: Vec3) DrawCommand {
+        var d = self.*;
+        d.points[0] = p1;
+        d.points[1] = p2;
+        d.points[2] = p3;
+        d.count = 3;
+        d.type = .triangle;
+        return d;
+    }
 };
 
 pub const RenderList = struct {
@@ -134,24 +144,32 @@ pub const Renderer = struct {
         const t3 = transformVec3(ctx.current_context.matrix, p3);
         self.render_list.command((DrawCommand{
             .color = ctx.current_context.color,
-        }).line(
+        }).triangle(
             t1,
-            t2,
-        )) catch {};
-
-        self.render_list.command((DrawCommand{
-            .color = ctx.current_context.color,
-        }).line(
             t2,
             t3,
         )) catch {};
-
-        self.render_list.command((DrawCommand{
-            .color = ctx.current_context.color,
-        }).line(
-            t3,
-            t1,
-        )) catch {};
+        
+        // self.render_list.command((DrawCommand{
+        //     .color = ctx.current_context.color,
+        // }).line(
+        //     t1,
+        //     t2,
+        // )) catch {};
+        //
+        // self.render_list.command((DrawCommand{
+        //     .color = ctx.current_context.color,
+        // }).line(
+        //     t2,
+        //     t3,
+        // )) catch {};
+        //
+        // self.render_list.command((DrawCommand{
+        //     .color = ctx.current_context.color,
+        // }).line(
+        //     t3,
+        //     t1,
+        // )) catch {};
     }
 
     pub fn drawCircle(self: *Renderer, ctx: *Context, center: Vec3, radius: f32, count: u8) void {
