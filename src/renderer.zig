@@ -95,9 +95,15 @@ pub inline fn transformVec3(mat: za.Mat4, vec: Vec3) Vec3 {
     return Vec3.new(t.x(), t.y(), t.z());
 }
 
+pub const Screen = struct {
+    width: u16 = 800,
+    height: u16 = 600,
+};
+
 pub const Renderer = struct {
     allocator: Allocator,
     render_list: RenderList,
+    screen: Screen = Screen{},
 
     pub fn init(allocator: Allocator) !Renderer {
         return Renderer{

@@ -156,6 +156,10 @@ pub const Engine = struct {
     pub fn setScene(self: *Self, next: *Scene) void {
         self.next_scene = next;
     }
+
+    pub fn currentScene(self: *Self) ?*Scene {
+        return self.scene;
+    }
 };
 
 var engine: ?*Engine = null;
