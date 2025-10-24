@@ -2,6 +2,7 @@ const std = @import("std");
 const za = @import("za");
 const game = @import("game.zig");
 const context = game.context;
+const Image = game.image.Image;
 const Context = context.ContextStack;
 
 const Vec3 = za.Vec3;
@@ -23,6 +24,7 @@ pub const DrawType = enum(u8) {
     circle = 5,
     arc = 6,
     text = 7,
+    image = 8,
 };
 
 pub const DrawCommand = struct {
@@ -61,6 +63,14 @@ pub const DrawCommand = struct {
         d.points[2] = p3;
         d.count = 3;
         d.type = .triangle;
+        return d;
+    }
+    
+    pub fn image(self: *const DrawCommand, p: Vec3) DrawCommand {
+        var d = self.*;
+        d.points[0] = p;
+        d.count = 1;
+        d.type = .image;
         return d;
     }
 };
@@ -204,5 +214,14 @@ pub const Renderer = struct {
     pub fn drawText(self: *Renderer, ctx: *Context, p: Vec3, text: []const u8) void {
         _ = self;
         _ = game.font.drawText(ctx, text, p, 0.5, 0);
+    }
+    
+    pub fn drawImage(self: *Renderer, ctx: *Context, p: Vec3, image: Image) void {
+        self.render_list.command((DrawCommand{
+            .color = ctx.current_context.color,
+        }).image(
+            p,
+            image.id,
+        )) catch {};
     }
 };
