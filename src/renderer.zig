@@ -3,6 +3,7 @@ const za = @import("za");
 const game = @import("game.zig");
 const context = game.context;
 const Image = game.image.Image;
+const ImageRect = game.image.ImageRect;
 const Context = context.ContextStack;
 
 const Vec3 = za.Vec3;
@@ -25,6 +26,7 @@ pub const DrawType = enum(u8) {
     arc = 6,
     text = 7,
     image = 8,
+    imageRect = 9,
 };
 
 pub const DrawCommand = struct {
@@ -34,10 +36,9 @@ pub const DrawCommand = struct {
     radius: f32 = 0,
     length: f32 = 0,
     color: Rgb = Rgb{},
-    texture_id: usize = 0,
-    shape_id: usize = 0,
     text: []const u8 = undefined,
     points_array: ?*ArrayList(Vec3) = null,
+    image: Image = undefined,
 
     pub fn point(self: *const DrawCommand, p: Vec3) DrawCommand {
         var d = self.*;
@@ -55,7 +56,7 @@ pub const DrawCommand = struct {
         d.type = .line;
         return d;
     }
-    
+
     pub fn triangle(self: *const DrawCommand, p1: Vec3, p2: Vec3, p3: Vec3) DrawCommand {
         var d = self.*;
         d.points[0] = p1;
@@ -65,13 +66,13 @@ pub const DrawCommand = struct {
         d.type = .triangle;
         return d;
     }
-    
-    pub fn image(self: *const DrawCommand, p: Vec3, image_id: usize) DrawCommand {
+
+    pub fn rectangle(self: *const DrawCommand, p1: Vec3, p2: Vec3) DrawCommand {
         var d = self.*;
-        d.points[0] = p;
-        d.count = 1;
-        d.texture_id = image_id;
-        d.type = .image;
+        d.points[0] = p1;
+        d.points[1] = p2;
+        d.count = 2;
+        d.type = .rect;
         return d;
     }
 };
@@ -145,13 +146,15 @@ pub const Renderer = struct {
         points[2] = transformVec3(ctx.current_context.matrix, p2);
         points[3] = transformVec3(ctx.current_context.matrix, Vec3.new(p1.x(), p2.y(), 0));
 
-        for(0..4) |idx| {
+        for (0..4) |idx| {
             const r1 = points[idx];
-            const r2 = points[(idx+1)%4];
-        self.render_list.command((DrawCommand{
+            const r2 = points[(idx + 1) % 4];
+            self.render_list.command((DrawCommand{
                 .color = ctx.current_context.color,
-            }).line(r1, r2,
-        )) catch {};
+            }).line(
+                r1,
+                r2,
+            )) catch {};
         }
     }
 
@@ -166,7 +169,7 @@ pub const Renderer = struct {
             t2,
             t3,
         )) catch {};
-        
+
         // self.render_list.command((DrawCommand{
         //     .color = ctx.current_context.color,
         // }).line(
@@ -216,13 +219,35 @@ pub const Renderer = struct {
         _ = self;
         _ = game.font.drawText(ctx, text, p, 0.5, 0);
     }
-    
+
     pub fn drawImage(self: *Renderer, ctx: *Context, p: Vec3, image: Image) void {
-        self.render_list.command((DrawCommand{
+        const t1 = transformVec3(ctx.current_context.matrix, p);
+        const t2 = transformVec3(ctx.current_context.matrix, Vec3.new(p.x() + @as(f32, @floatFromInt(image.width)), p.y() + @as(f32, @floatFromInt(image.height)), 0));
+        var cmd = (DrawCommand{
             .color = ctx.current_context.color,
-        }).image(
-            p,
-            image.id,
-        )) catch {};
+        }).rectangle(
+            t1,
+            t2,
+        );
+        cmd.type = .image;
+        cmd.image = image;
+        self.render_list.command(cmd) catch {};
+    }
+    
+    pub fn drawImageRect(self: *Renderer, ctx: *Context, p1: Vec3, p2: Vec3, image_rect: ImageRect) void {
+        const t1 = transformVec3(ctx.current_context.matrix, p1);
+        const t2 = transformVec3(ctx.current_context.matrix, p2);
+        var cmd = (DrawCommand{
+            .color = ctx.current_context.color,
+        }).rectangle(
+            t1,
+            t2,
+        );
+        cmd.type = .imageRect;
+        cmd.image = image_rect.image;
+        // source rect
+        cmd.points[2] = Vec3.new(@floatFromInt(image_rect.x), @floatFromInt(image_rect.y), 0);
+        cmd.points[3] = Vec3.new(@floatFromInt(image_rect.width), @floatFromInt(image_rect.height), 0);
+        self.render_list.command(cmd) catch {};
     }
 };

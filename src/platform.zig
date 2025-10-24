@@ -13,7 +13,7 @@ pub const ImageLoader = ?*const fn (platform: *Platform, []const u8) PlatformErr
 pub const Platform = struct {
     allocator: Allocator,
     platform_context: ?*anyopaque = null,
-    
+
     image_loader: ImageLoader = null,
 
     pub fn init(allocator: Allocator, context: ?*anyopaque) !Platform {
@@ -34,4 +34,3 @@ pub const Platform = struct {
         return PlatformError.NoImageLoader;
     }
 };
-
