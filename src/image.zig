@@ -1,7 +1,7 @@
 const std = @import("std");
 
 pub const Image = struct {
-    id: u16 = 0,
-    width: u16 = 0,
-    height: u16 = 0,
+    id: usize = 0,
+    width: u32 = 0,
+    height: u32 = 0,
 };

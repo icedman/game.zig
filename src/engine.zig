@@ -43,7 +43,7 @@ pub const Engine = struct {
             .entities_query = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
             .context = try Context.init(allocator),
             .renderer = try Renderer.init(allocator),
-            .platform = try Platform.init(allocator),
+            .platform = try Platform.init(allocator, null),
             .input_state = try input.InputState.init(allocator),
         };
         return e;

@@ -8,16 +8,18 @@ pub const PlatformError = error{
     NoImageLoader,
 };
 
-pub const ImageLoader = ?*const fn (Allocator, []const u8) PlatformError!Image;
+pub const ImageLoader = ?*const fn (platform: *Platform, []const u8) PlatformError!Image;
 
 pub const Platform = struct {
     allocator: Allocator,
+    platform_context: ?*anyopaque = null,
     
     image_loader: ImageLoader = null,
 
-    pub fn init(allocator: Allocator) !Platform {
+    pub fn init(allocator: Allocator, context: ?*anyopaque) !Platform {
         return Platform{
             .allocator = allocator,
+            .platform_context = context,
         };
     }
 
@@ -27,9 +29,9 @@ pub const Platform = struct {
 
     pub fn loadImage(self: *Platform, path: []const u8) PlatformError!Image {
         if (self.image_loader) |loader| {
-            return loader(path);
+            return loader(self, path);
         }
-        return .NoImageLoader;
+        return PlatformError.NoImageLoader;
     }
 };
 

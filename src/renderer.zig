@@ -34,8 +34,8 @@ pub const DrawCommand = struct {
     radius: f32 = 0,
     length: f32 = 0,
     color: Rgb = Rgb{},
-    texture_id: u16 = 0,
-    shape_id: u16 = 0,
+    texture_id: usize = 0,
+    shape_id: usize = 0,
     text: []const u8 = undefined,
     points_array: ?*ArrayList(Vec3) = null,
 
@@ -66,10 +66,11 @@ pub const DrawCommand = struct {
         return d;
     }
     
-    pub fn image(self: *const DrawCommand, p: Vec3) DrawCommand {
+    pub fn image(self: *const DrawCommand, p: Vec3, image_id: usize) DrawCommand {
         var d = self.*;
         d.points[0] = p;
         d.count = 1;
+        d.texture_id = image_id;
         d.type = .image;
         return d;
     }
