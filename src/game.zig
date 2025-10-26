@@ -7,5 +7,6 @@ pub const renderer = @import("renderer.zig");
 pub const svg = @import("svg.zig");
 pub const font = @import("font.zig");
 pub const image = @import("image.zig");
+pub const sound = @import("sound.zig");
 pub const input = @import("input.zig");
 pub const platform = @import("platform.zig");
