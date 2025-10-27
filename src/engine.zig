@@ -35,14 +35,14 @@ pub const Engine = struct {
 
     input_state: input.InputState = undefined,
 
-    pub fn init(allocator: Allocator) !*Self {
+    pub fn init(allocator: Allocator, width: u16, height: u16) !*Self {
         const e = try allocator.create(Self);
         e.* = Self{
             .allocator = allocator,
             .entities = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
             .entities_query = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
             .context = try Context.init(allocator),
-            .renderer = try Renderer.init(allocator),
+            .renderer = try Renderer.init(allocator, width, height),
             .platform = try Platform.init(allocator, null),
             .input_state = try input.InputState.init(allocator),
         };
@@ -172,9 +172,9 @@ pub fn instance() *Engine {
     return engine.?;
 }
 
-pub fn init(allocator: Allocator) !*Engine {
+pub fn init(allocator: Allocator, width: u16, height: u16) !*Engine {
     if (engine == null) {
-        engine = try Engine.init(allocator);
+        engine = try Engine.init(allocator, width, height);
     }
     return engine.?;
 }

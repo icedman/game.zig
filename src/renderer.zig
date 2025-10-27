@@ -117,10 +117,14 @@ pub const Renderer = struct {
     render_list: RenderList,
     screen: Screen = Screen{},
 
-    pub fn init(allocator: Allocator) !Renderer {
+    pub fn init(allocator: Allocator,  width: u16, height: u16) !Renderer {
         return Renderer{
             .allocator = allocator,
             .render_list = try RenderList.init(allocator),
+            .screen = Screen {
+                .width = width,
+                .height = height
+            }
         };
     }
 
@@ -217,6 +221,11 @@ pub const Renderer = struct {
 
     pub fn drawText(self: *Renderer, ctx: *Context, p: Vec3, text: []const u8) void {
         _ = self;
+        
+        if (ctx.current_context.font.image.id != 0) {
+            
+        }
+
         _ = game.font.drawText(ctx, text, p, 0.5, 0);
     }
 

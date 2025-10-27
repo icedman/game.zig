@@ -1,6 +1,8 @@
 const std = @import("std");
 const za = @import("za");
 const game = @import("game.zig");
+const Image = game.image.Image;
+const ImageRect = game.image.ImageRect;
 
 const Context = game.context.ContextStack;
 
@@ -10,6 +12,31 @@ const ArrayList = std.ArrayList;
 
 pub const FONT_LAST: i32 = -1;
 pub const FONT_UP: i32 = -2;
+
+pub const Font = struct {
+    image: Image = .{},
+    char_width: u32 = 0,
+    char_height: u32 = 0,
+    
+    pub fn init(allocator: std.mem.Allocator, image: Image, char_width: u32, char_height: u32) !Font {
+        _ = allocator;
+        return Font {
+            .image = image,
+            .char_width = char_width,
+            .char_height = char_height,
+        };
+    }
+
+    pub fn imageRectForChar(self: *Font, character: u8) ImageRect {
+        var index = 0; 
+        if (std.mem.indexOfScalar(u8, " *+,-./0123!456789:;<=\">?@ABCDEFG#HIJKLMNOPQ$RSTUVWXYZ%&_'()", character)) |i| {
+            index = i;
+        }
+        return ImageRect.fromImage(self.image, self.char_width, self.char_height, index);
+    }
+
+    // " *+,-./0123!456789:;<=\">?@ABCDEFG#HIJKLMNOPQ$RSTUVWXYZ%&_'()";
+};
 
 inline fn P(x: i32, y: i32) i32 {
     return ((x & 0xF) << 4) | ((y & 0xF) << 0);

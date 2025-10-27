@@ -3,7 +3,7 @@ const game_zig = @import("game_zig");
 
 pub fn main() !void {
     const allocator = std.heap.page_allocator;
-    const engine = try game_zig.engine.init(allocator);
+    const engine = try game_zig.engine.init(allocator, 800, 600);
     defer engine.deinit();
 
     // Prints to stderr, ignoring potential errors.

@@ -1,6 +1,7 @@
 const std = @import("std");
 const za = @import("za");
 const game = @import("game.zig");
+const Font = game.font.Font;
 
 const Vec3 = za.Vec3;
 const Mat4 = za.Mat4;
@@ -13,6 +14,7 @@ pub const Context = struct {
     color: Rgb = .{},
     border: f32 = 1,
     matrix: Mat4 = Mat4.identity(),
+    font: Font = .{},
 };
 
 pub const ContextStack = struct {
