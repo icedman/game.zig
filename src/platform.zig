@@ -2,7 +2,7 @@ const std = @import("std");
 const image = @import("image.zig");
 const sound = @import("sound.zig");
 const Image = image.Image;
-const Sound = sound.Image;
+const Sound = sound.Sound;
 
 const Allocator = std.mem.Allocator;
 pub const PlatformError = error{
@@ -19,6 +19,7 @@ pub const Platform = struct {
     platform_context: ?*anyopaque = null,
 
     image_loader: ImageLoader = null,
+    sound_loader: SoundLoader = null,
 
     pub fn init(allocator: Allocator, context: ?*anyopaque) !Platform {
         return Platform{

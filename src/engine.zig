@@ -6,6 +6,7 @@ const scene = game.scene;
 const input = game.input;
 const context = game.context;
 const platform = game.platform;
+const sound = game.sound;
 const renderer = game.renderer;
 
 const Vec3 = za.Vec3;
@@ -14,6 +15,7 @@ const ArrayList = std.ArrayList;
 
 const Context = context.ContextStack;
 const Renderer = renderer.Renderer;
+const SoundEngine = sound.SoundEngine;
 
 const BaseEntity = entity.BaseEntity;
 const BaseEntityData = entity.BaseEntityData;
@@ -31,6 +33,7 @@ pub const Engine = struct {
     next_scene: ?*Scene = null,
     context: Context = undefined,
     renderer: Renderer = undefined,
+    sound: SoundEngine = undefined,
     platform: Platform = undefined,
 
     input_state: input.InputState = undefined,
@@ -43,6 +46,7 @@ pub const Engine = struct {
             .entities_query = try ArrayList(*BaseEntity).initCapacity(allocator, 128),
             .context = try Context.init(allocator),
             .renderer = try Renderer.init(allocator, width, height),
+            .sound = try SoundEngine.init(allocator),
             .platform = try Platform.init(allocator, null),
             .input_state = try input.InputState.init(allocator),
         };
@@ -57,6 +61,7 @@ pub const Engine = struct {
         self.entities_query.deinit(self.allocator);
         self.context.deinit();
         self.renderer.deinit();
+        self.sound.deinit();
         self.input_state.deinit();
         self.allocator.destroy(self);
     }
@@ -142,6 +147,7 @@ pub const Engine = struct {
             try en.update(delta);
         }
         self.input_state.resetState();
+        self.sound.update();
     }
 
     pub fn draw(self: *Self) !void {
