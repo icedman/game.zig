@@ -41,22 +41,28 @@ pub const SoundEngine = struct {
         self.playlist.append(self.allocator, sound) catch {};
     }
     
-    pub fn pause(self: *SoundEngine, sound: Sound) void {
+    pub fn pause(self: *SoundEngine, snd: Sound) void {
+        var sound = snd;
+        sound.request = Sound.PAUSE;
         for(0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].id == sound.id) {
-                self.playlist.items[idx].request = Sound.PAUSE;
+                self.playlist.items[idx] = sound;
                 return;
             }
         }
+        self.playlist.append(self.allocator, sound) catch {};
     }
 
-    pub fn stop(self: *SoundEngine, sound: Sound) void {
+    pub fn stop(self: *SoundEngine, snd: Sound) void {
+        var sound = snd;
+        sound.request = Sound.STOP;
         for(0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].id == sound.id) {
-                self.playlist.items[idx].request = Sound.STOP;
+                self.playlist.items[idx] = sound;
                 return;
             }
         }
+        self.playlist.append(self.allocator, sound) catch {};
     }
 
     pub fn update(self: *SoundEngine) void {
