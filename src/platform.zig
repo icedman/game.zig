@@ -38,8 +38,8 @@ pub const Platform = struct {
         }
         return PlatformError.NoImageLoader;
     }
-    
-    pub fn loadSound(self: *Platform, path: []const u8) PlatformError!Sound{
+
+    pub fn loadSound(self: *Platform, path: []const u8) PlatformError!Sound {
         if (self.sound_loader) |loader| {
             return loader(self, path);
         }

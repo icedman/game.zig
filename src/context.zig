@@ -70,6 +70,10 @@ pub const ContextStack = struct {
     pub fn setColor(self: *ContextStack, color: Rgb) void {
         self.current_context.color = color;
     }
+
+    pub fn setFont(self: *ContextStack, font: Font) void {
+        self.current_context.font = font;
+    }
 };
 
 pub fn rotationMatrix(ax: f32, ay: f32, az: f32) za.Mat4 {

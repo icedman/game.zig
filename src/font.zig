@@ -17,10 +17,11 @@ pub const Font = struct {
     image: Image = .{},
     char_width: u32 = 0,
     char_height: u32 = 0,
-    
+    charset: []const u8 = " *+,-./0123!456789:;<=\">?@ABCDEFG#HIJKLMNOPQ$RSTUVWXYZ%&_'()",
+
     pub fn init(allocator: std.mem.Allocator, image: Image, char_width: u32, char_height: u32) !Font {
         _ = allocator;
-        return Font {
+        return Font{
             .image = image,
             .char_width = char_width,
             .char_height = char_height,
@@ -28,9 +29,15 @@ pub const Font = struct {
     }
 
     pub fn imageRectForChar(self: *Font, character: u8) ImageRect {
-        var index = 0; 
-        if (std.mem.indexOfScalar(u8, " *+,-./0123!456789:;<=\">?@ABCDEFG#HIJKLMNOPQ$RSTUVWXYZ%&_'()", character)) |i| {
+        var index: usize = 0;
+        var cc = character;
+        if (cc >= 'a' and cc <= 'z') {
+            cc -= 'a';
+            cc += 'A';
+        }
+        if (std.mem.indexOfScalar(u8, self.charset, cc)) |i| {
             index = i;
+            // std.debug.print("{c} {}\n", .{character, i});
         }
         return ImageRect.fromImage(self.image, self.char_width, self.char_height, index);
     }
@@ -122,6 +129,27 @@ pub const fnt: [255][10]i32 = blk: {
     break :blk table;
 };
 
+pub fn drawCharWithFont(
+    ctx: *Context,
+    c: u8,
+    pos: Vec3,
+    size: f32,
+    extents_only: bool,
+) f32 {
+    _ = size;
+
+    const ir = ctx.current_context.font.imageRectForChar(c);
+    const cw: f32 = @floatFromInt(ir.width);
+    const ch: f32 = @floatFromInt(ir.height);
+
+    if (!extents_only) {
+        const engine = game.engine.instance();
+        engine.renderer.drawImageRect(ctx, pos, Vec3.new(pos.x() + cw, pos.y() + ch, 0), ir);
+    }
+
+    return cw;
+}
+
 pub fn drawChar(
     ctx: *Context,
     c: u8,
@@ -130,6 +158,10 @@ pub fn drawChar(
     extents_only: bool,
 ) f32 {
     const engine = game.engine.instance();
+
+    if (ctx.current_context.font.image.id != 0) {
+        return drawCharWithFont(ctx, c, pos, size, extents_only);
+    }
 
     const pts = fnt[c];
     var next_moveto: bool = true;
@@ -196,7 +228,7 @@ pub fn drawText(
     text: []const u8,
     pos: Vec3,
     size: f32,
-    text_align: i32,
+    text_align: u8,
 ) f32 {
     var extents: f32 = 0;
 

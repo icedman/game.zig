@@ -32,7 +32,7 @@ pub const SoundEngine = struct {
         var sound = snd;
         sound.loop = loop;
         sound.request = Sound.PLAY;
-        for(0..self.playlist.items.len) |idx| {
+        for (0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].id == sound.id) {
                 self.playlist.items[idx] = sound;
                 return;
@@ -40,11 +40,11 @@ pub const SoundEngine = struct {
         }
         self.playlist.append(self.allocator, sound) catch {};
     }
-    
+
     pub fn pause(self: *SoundEngine, snd: Sound) void {
         var sound = snd;
         sound.request = Sound.PAUSE;
-        for(0..self.playlist.items.len) |idx| {
+        for (0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].id == sound.id) {
                 self.playlist.items[idx] = sound;
                 return;
@@ -56,7 +56,7 @@ pub const SoundEngine = struct {
     pub fn stop(self: *SoundEngine, snd: Sound) void {
         var sound = snd;
         sound.request = Sound.STOP;
-        for(0..self.playlist.items.len) |idx| {
+        for (0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].id == sound.id) {
                 self.playlist.items[idx] = sound;
                 return;
@@ -66,7 +66,7 @@ pub const SoundEngine = struct {
     }
 
     pub fn update(self: *SoundEngine) void {
-        for(0..self.playlist.items.len) |idx| {
+        for (0..self.playlist.items.len) |idx| {
             if (self.playlist.items[idx].request == Sound.PURGE and !self.playlist.items[idx].loop) {
                 _ = self.playlist.orderedRemove(idx);
                 return;

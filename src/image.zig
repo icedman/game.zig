@@ -26,4 +26,3 @@ pub const ImageRect = struct {
         };
     }
 };
-

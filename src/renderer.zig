@@ -117,15 +117,8 @@ pub const Renderer = struct {
     render_list: RenderList,
     screen: Screen = Screen{},
 
-    pub fn init(allocator: Allocator,  width: u16, height: u16) !Renderer {
-        return Renderer{
-            .allocator = allocator,
-            .render_list = try RenderList.init(allocator),
-            .screen = Screen {
-                .width = width,
-                .height = height
-            }
-        };
+    pub fn init(allocator: Allocator, width: u16, height: u16) !Renderer {
+        return Renderer{ .allocator = allocator, .render_list = try RenderList.init(allocator), .screen = Screen{ .width = width, .height = height } };
     }
 
     pub fn deinit(self: *Renderer) void {
@@ -219,14 +212,9 @@ pub const Renderer = struct {
         }
     }
 
-    pub fn drawText(self: *Renderer, ctx: *Context, p: Vec3, text: []const u8) void {
+    pub fn drawText(self: *Renderer, ctx: *Context, p: Vec3, text: []const u8, text_align: u8) void {
         _ = self;
-        
-        if (ctx.current_context.font.image.id != 0) {
-            
-        }
-
-        _ = game.font.drawText(ctx, text, p, 0.5, 0);
+        _ = game.font.drawText(ctx, text, p, 0.5, text_align);
     }
 
     pub fn drawImage(self: *Renderer, ctx: *Context, p: Vec3, image: Image) void {
@@ -242,7 +230,7 @@ pub const Renderer = struct {
         cmd.image = image;
         self.render_list.command(cmd) catch {};
     }
-    
+
     pub fn drawImageRect(self: *Renderer, ctx: *Context, p1: Vec3, p2: Vec3, image_rect: ImageRect) void {
         const t1 = transformVec3(ctx.current_context.matrix, p1);
         const t2 = transformVec3(ctx.current_context.matrix, p2);
