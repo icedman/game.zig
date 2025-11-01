@@ -18,6 +18,7 @@ const ArrayList = std.ArrayList;
 
 pub const ImageLoader = ?*const fn (platform: *Platform, []const u8) PlatformError!Image;
 pub const SoundLoader = ?*const fn (platform: *Platform, []const u8) PlatformError!Sound;
+pub const MusicLoader = ?*const fn (platform: *Platform, []const u8) PlatformError!Sound;
 
 pub const FileOpener = ?*const fn (platform: *Platform, []const u8, mode: u8) PlatformError!File;
 pub const FileReader = ?*const fn (platform: *Platform, File, *ArrayList(u8)) PlatformError!usize;
@@ -30,6 +31,7 @@ pub const Platform = struct {
 
     image_loader: ImageLoader = null,
     sound_loader: SoundLoader = null,
+    music_loader: MusicLoader = null,
     file_opener: FileOpener = null,
     file_reader: FileReader = null,
     file_writer: FileWriter = null,
@@ -55,6 +57,13 @@ pub const Platform = struct {
 
     pub fn loadSound(self: *Platform, path: []const u8) PlatformError!Sound {
         if (self.sound_loader) |loader| {
+            return loader(self, path);
+        }
+        return PlatformError.NoSoundLoader;
+    }
+    
+    pub fn loadMusic(self: *Platform, path: []const u8) PlatformError!Sound {
+        if (self.music_loader) |loader| {
             return loader(self, path);
         }
         return PlatformError.NoSoundLoader;

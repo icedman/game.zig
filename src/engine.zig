@@ -23,6 +23,8 @@ const BaseEntityVTable = entity.BaseEntityVTable;
 const Scene = scene.BaseScene;
 const Platform = platform.Platform;
 
+pub const Callback = ?*const fn (engine: *Engine) void;
+
 pub const Engine = struct {
     const Self = @This();
 
@@ -36,7 +38,10 @@ pub const Engine = struct {
     sound: SoundEngine = undefined,
     platform: Platform = undefined,
 
-    input_state: input.InputState = undefined,
+    input: input.InputState = undefined,
+
+    on_scene_enter: Callback = null,
+    on_scene_leave: Callback = null,
 
     pub fn init(allocator: Allocator, width: u16, height: u16) !*Self {
         const e = try allocator.create(Self);
@@ -48,7 +53,7 @@ pub const Engine = struct {
             .renderer = try Renderer.init(allocator, width, height),
             .sound = try SoundEngine.init(allocator),
             .platform = try Platform.init(allocator, null),
-            .input_state = try input.InputState.init(allocator),
+            .input = try input.InputState.init(allocator),
         };
         return e;
     }
@@ -62,7 +67,7 @@ pub const Engine = struct {
         self.context.deinit();
         self.renderer.deinit();
         self.sound.deinit();
-        self.input_state.deinit();
+        self.input.deinit();
         self.allocator.destroy(self);
     }
 
@@ -130,11 +135,17 @@ pub const Engine = struct {
         if (self.next_scene != self.scene) {
             self.clearEntities();
             if (self.scene) |scn| {
+                if (self.on_scene_leave) |cb| {
+                    cb(self);
+                }
                 scn.leave();
             }
             self.scene = self.next_scene;
             if (self.scene) |scn| {
                 try scn.enter();
+                if (self.on_scene_enter) |cb| {
+                    cb(self);
+                }
             }
         }
 
@@ -146,7 +157,7 @@ pub const Engine = struct {
             if (en.is_unused) continue;
             try en.update(delta);
         }
-        self.input_state.resetState();
+        self.input.resetState();
         self.sound.update();
     }
 

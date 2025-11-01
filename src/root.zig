@@ -36,6 +36,7 @@ pub const input = game.input;
 pub const image = game.image;
 pub const sound = game.sound;
 pub const file = game.file;
+pub const random = game.random;
 pub const platform = game.platform;
 pub const Rgb = renderer.Rgb;
 pub const Vec2 = za.Vec2;

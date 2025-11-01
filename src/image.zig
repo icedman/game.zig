@@ -16,7 +16,7 @@ pub const ImageRect = struct {
     pub fn fromImage(image: Image, tile_width: u32, tile_height: u32, index: usize) ImageRect {
         const cols = image.width / tile_width;
         const y = @as(u32, @intCast(index / cols));
-        const x = @as(u32, @intCast(@mod(index, cols))); // simpler and clearer than manual mod
+        const x = @as(u32, @intCast(@mod(index, cols))); 
         return ImageRect{
             .image = image,
             .x = x * tile_width,

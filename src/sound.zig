@@ -11,6 +11,8 @@ pub const Sound = struct {
     id: usize = 0,
     request: u8 = 0,
     loop: bool = false,
+
+    music: bool = false,
 };
 
 pub const SoundEngine = struct {
