@@ -10,6 +10,8 @@ const ArrayList = std.ArrayList;
 
 pub const Rgb = game.renderer.Rgb;
 
+const Renderer = game.renderer.Renderer;
+
 pub const Context = struct {
     color: Rgb = .{},
     border: f32 = 1,
@@ -73,6 +75,11 @@ pub const ContextStack = struct {
 
     pub fn setFont(self: *ContextStack, font: Font) void {
         self.current_context.font = font;
+    }
+
+    pub fn renderer(self: *ContextStack) *Renderer {
+        _ = self;
+        return game.engine.instance().renderer;
     }
 };
 
