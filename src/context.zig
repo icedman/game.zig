@@ -79,7 +79,7 @@ pub const ContextStack = struct {
 
     pub fn renderer(self: *ContextStack) *Renderer {
         _ = self;
-        return game.engine.instance().renderer;
+        return &game.engine.instance().renderer;
     }
 };
 
